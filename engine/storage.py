@@ -1,0 +1,90 @@
+import csv
+import json
+import xml.etree.ElementTree as ET
+
+from pathlib import Path
+
+
+class Storage:
+
+    def __init__(self, config):
+
+        self.directory = Path(
+            config.get("directory", "./output")
+        )
+
+        self.directory.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+    def save(self, records, config):
+
+        output_format = config["format"].lower()
+        filename = config["file"]
+
+        if output_format not in ("csv", "json", "xml"):
+            raise ValueError(
+                f"Unsupported output format: {output_format}"
+            )
+
+        # Prevent writing outside the configured output directory
+        relative_path = Path(filename)
+
+        if relative_path.is_absolute() or ".." in relative_path.parts:
+            raise ValueError("Output filename must stay inside output directory")
+
+        output_path = self.directory / relative_path
+
+        if output_format == "csv":
+            self.save_csv(records, output_path)
+
+        elif output_format == "json":
+            self.save_json(records, output_path)
+
+        elif output_format == "xml":
+            self.save_xml(records, output_path)
+
+        print(f"Saved {len(records)} records to {output_path}")
+
+    def save_csv(self, records, path):
+
+        with open(path, "w", newline="", encoding="utf-8-sig") as file:
+
+            writer = csv.writer(file)
+
+            writer.writerow(["value"])
+
+            for record in records:
+                writer.writerow([record])
+
+    def save_json(self, records, path):
+
+        with open(path, "w", encoding="utf-8") as file:
+
+            json.dump(
+                records,
+                file,
+                indent=4,
+                ensure_ascii=False
+            )
+
+    def save_xml(self, records, path):
+
+        root = ET.Element("results")
+
+        for record in records:
+
+            item = ET.SubElement(root, "item")
+
+            item.text = "" if record is None else str(record)
+
+        tree = ET.ElementTree(root)
+
+        ET.indent(tree, space="    ")
+
+        tree.write(
+            path,
+            encoding="utf-8",
+            xml_declaration=True
+        )
