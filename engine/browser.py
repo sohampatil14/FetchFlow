@@ -11,9 +11,9 @@ class BrowserConnector:
 
     async def start(self):
         self.playwright = await async_playwright().start()
-
-        self.browser = await self.playwright.chromium.launch(
-            headless=self.config.get("headless", True)
+        
+        self.browser = await self.playwright.firefox.launch(
+            headless=self.config.get("headless", True),
         )
 
         context = await self.browser.new_context()

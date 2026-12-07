@@ -13,26 +13,18 @@ async def main():
     browser = BrowserConnector(
         config.get("execution", {})
     )
-
+    
     try:
-
         await browser.start()
-
         engine = WorkflowEngine(
             browser,
             config
         )
-
         await engine.run()
-
     except Exception as error:
-
         print(f"Execution failed: {error}")
-
         raise
-
     finally:
-
         await browser.close()
 
 

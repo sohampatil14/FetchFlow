@@ -47,16 +47,16 @@ class Storage:
 
         print(f"Saved {len(records)} records to {output_path}")
 
-    def save_csv(self, records, path):
+    # def save_csv(self, records, path):
 
-        with open(path, "w", newline="", encoding="utf-8-sig") as file:
+    #     with open(path, "w", newline="", encoding="utf-8-sig") as file:
 
-            writer = csv.writer(file)
+    #         writer = csv.writer(file)
 
-            writer.writerow(["value"])
+    #         writer.writerow(["value"])
 
-            for record in records:
-                writer.writerow([record])
+    #         for record in records:
+    #             writer.writerow([record])
 
     def save_json(self, records, path):
 
@@ -88,3 +88,44 @@ class Storage:
             encoding="utf-8",
             xml_declaration=True
         )
+    
+    def save_csv(self, records, path):
+
+        import csv
+
+        with open(
+            path,
+            "w",
+            newline="",
+            encoding="utf-8"
+        ) as file:
+
+            if not records:
+                return
+
+            # Structured records: one dictionary per table row
+            if isinstance(records[0], dict):
+
+                fieldnames = list(dict.fromkeys(
+                    key
+                    for record in records
+                    for key in record.keys()
+                ))
+
+                writer = csv.DictWriter(
+                    file,
+                    fieldnames=fieldnames,
+                    extrasaction="ignore",
+                    quoting=csv.QUOTE_ALL
+                )
+
+                writer.writeheader()
+                writer.writerows(records)
+
+            else:
+
+                writer = csv.writer(file)
+                writer.writerow(["value"])
+
+                for record in records:
+                    writer.writerow([record])
