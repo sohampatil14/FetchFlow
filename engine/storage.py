@@ -9,14 +9,8 @@ class Storage:
 
     def __init__(self, config):
 
-        self.directory = Path(
-            config.get("directory", "./output")
-        )
-
-        self.directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        self.directory = Path(config.get("directory", "./output"))
+        self.directory.mkdir(parents=True, exist_ok=True)
 
     def save(self, records, config):
 
@@ -24,9 +18,7 @@ class Storage:
         filename = config["file"]
 
         if output_format not in ("csv", "json", "xml"):
-            raise ValueError(
-                f"Unsupported output format: {output_format}"
-            )
+            raise ValueError(f"Unsupported output format: {output_format}")
 
         # Prevent writing outside the configured output directory
         relative_path = Path(filename)
@@ -48,13 +40,9 @@ class Storage:
         print(f"Saved {len(records)} records to {output_path}")
 
     # def save_csv(self, records, path):
-
     #     with open(path, "w", newline="", encoding="utf-8-sig") as file:
-
     #         writer = csv.writer(file)
-
     #         writer.writerow(["value"])
-
     #         for record in records:
     #             writer.writerow([record])
 
@@ -62,12 +50,7 @@ class Storage:
 
         with open(path, "w", encoding="utf-8") as file:
 
-            json.dump(
-                records,
-                file,
-                indent=4,
-                ensure_ascii=False
-            )
+            json.dump(records, file, indent=4, ensure_ascii=False)
 
     def save_xml(self, records, path):
 
@@ -83,22 +66,11 @@ class Storage:
 
         ET.indent(tree, space="    ")
 
-        tree.write(
-            path,
-            encoding="utf-8",
-            xml_declaration=True
-        )
-    
+        tree.write(path, encoding="utf-8", xml_declaration=True)
+
     def save_csv(self, records, path):
 
-        import csv
-
-        with open(
-            path,
-            "w",
-            newline="",
-            encoding="utf-8"
-        ) as file:
+        with open(path, "w", newline="", encoding="utf-8") as file:
 
             if not records:
                 return
@@ -106,17 +78,15 @@ class Storage:
             # Structured records: one dictionary per table row
             if isinstance(records[0], dict):
 
-                fieldnames = list(dict.fromkeys(
-                    key
-                    for record in records
-                    for key in record.keys()
-                ))
+                fieldnames = list(
+                    dict.fromkeys(key for record in records for key in record.keys())
+                )
 
                 writer = csv.DictWriter(
                     file,
                     fieldnames=fieldnames,
                     extrasaction="ignore",
-                    quoting=csv.QUOTE_ALL
+                    quoting=csv.QUOTE_ALL,
                 )
 
                 writer.writeheader()

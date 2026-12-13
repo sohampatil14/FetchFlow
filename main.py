@@ -10,16 +10,14 @@ async def main():
     with open("configs/indices.yml", "r", encoding="utf-8") as file:
         config = yaml.safe_load(file)
 
-    browser = BrowserConnector(
-        config.get("execution", {})
-    )
-    
+    if not isinstance(config, dict):
+        raise ValueError("Invalid configuration file")
+
+    browser = BrowserConnector(config.get("execution", {}))
+
     try:
         await browser.start()
-        engine = WorkflowEngine(
-            browser,
-            config
-        )
+        engine = WorkflowEngine(browser,config)
         await engine.run()
     except Exception as error:
         print(f"Execution failed: {error}")
