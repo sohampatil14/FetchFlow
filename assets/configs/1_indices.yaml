@@ -1,0 +1,26 @@
+name: indices
+
+source:
+  url_file: "./assets/urls/indices.txt"
+  bulk: true
+  bulk_url_format: "list"
+  wait_until: "domcontentloaded"
+
+execution:
+  headless: true
+  timeout: 30000
+  browser: chromium
+  wait: 5
+
+extraction:
+  xpath: '//*[@id="market-data-tabs-tabpane-live-equity-market"]/div[3]/table'
+  type: "table"         # text | html | attribute
+  attribute: null       # Required when type is attribute
+  match: "first"        # first | all
+  header_row: true
+
+output:
+  format: "csv"        # csv | json | xml
+  directory: "./assets/output/indices/"
+  file: "result.csv"
+  bulk: true

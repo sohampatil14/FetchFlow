@@ -10,7 +10,6 @@ wheels/
 .venv
 
 # assets
-assets/
-configs/
-output/
-urls/
+# assets/configs/
+assets/output
+assets/urls

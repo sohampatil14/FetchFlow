@@ -1,0 +1,19 @@
+source:
+  url: "https://www.nseindia.in/market-data/live-market-indices"
+  wait_until: "domcontentloaded"
+
+execution:
+  headless: true
+  timeout: 30000
+
+extraction:
+  xpath: "//*[@id='liveindexTable']"
+  type: "table"         # text | html | attribute
+  attribute: null       # Required when type is attribute
+  match: "first"        # first | all
+  header_row: true
+
+output:
+  format: "json"        # csv | json | xml
+  directory: "./assets/output"
+  file: "result.json"
