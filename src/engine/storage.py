@@ -1,8 +1,11 @@
 import csv
 import json
+import logging
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 
 class Storage:
@@ -45,7 +48,7 @@ class Storage:
         elif output_format == "xml":
             self.save_xml(records, output_path)
 
-        print(f"Saved {len(records)} records to {output_path}")
+        log.info("Saved %d records to %s", len(records), output_path)
 
     # def save_csv(self, records, path):
     #     with open(path, "w", newline="", encoding="utf-8-sig") as file:

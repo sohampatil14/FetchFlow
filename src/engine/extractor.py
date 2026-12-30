@@ -1,3 +1,7 @@
+import logging
+
+log = logging.getLogger(__name__)
+
 class XPathExtractor:
 
     def __init__(self, page):
@@ -16,8 +20,10 @@ class XPathExtractor:
             raise ValueError(f"Unsupported match mode: {match_mode}")
 
         locator = self.page.locator(f"xpath={xpath}")
+        log.info("Waiting for XPath match: %s", xpath)
         await locator.first.wait_for(state="attached")
         count = await locator.count()
+        log.info("XPath matched %d elements", count)
 
         if match_mode == "first":
             count = 1
