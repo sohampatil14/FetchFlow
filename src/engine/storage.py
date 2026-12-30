@@ -9,7 +9,6 @@ log = logging.getLogger(__name__)
 
 
 class Storage:
-
     def __init__(self, config):
 
         self.directory = Path(config.get("directory", "./output"))
@@ -31,7 +30,9 @@ class Storage:
             raise ValueError("Output filename must stay inside output directory")
 
         datetime_suffix = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
-        output_path = self.directory / f"{relative_path.stem}_{datetime_suffix}{relative_path.suffix}"
+        output_path = (
+            self.directory / f"{relative_path.stem}_{datetime_suffix}{relative_path.suffix}"
+        )
 
         if is_bulk:
             i = 1
@@ -60,7 +61,6 @@ class Storage:
     def save_json(self, records, path):
 
         with open(path, "w", encoding="utf-8") as file:
-
             json.dump(records, file, indent=4, ensure_ascii=False)
 
     def save_xml(self, records, path):
@@ -68,7 +68,6 @@ class Storage:
         root = ET.Element("results")
 
         for record in records:
-
             item = ET.SubElement(root, "item")
 
             item.text = "" if record is None else str(record)
@@ -82,31 +81,26 @@ class Storage:
     def save_csv(self, records, path):
 
         with open(path, "w", newline="", encoding="utf-8") as file:
-
             if not records:
                 return
 
             # Structured records: one dictionary per table row
             if isinstance(records[0], dict):
+                fieldnames = list(dict.fromkeys(key for record in records for key in record.keys()))
 
-                fieldnames = list(
-                    dict.fromkeys(key for record in records for key in record.keys())
-                )
-
-                writer = csv.DictWriter(
+                dict_writer = csv.DictWriter(
                     file,
                     fieldnames=fieldnames,
                     extrasaction="ignore",
                     quoting=csv.QUOTE_ALL,
                 )
 
-                writer.writeheader()
-                writer.writerows(records)
+                dict_writer.writeheader()
+                dict_writer.writerows(records)
 
             else:
-
-                writer = csv.writer(file)
-                writer.writerow(["value"])
+                csv_writer = csv.writer(file)
+                csv_writer.writerow(["value"])
 
                 for record in records:
-                    writer.writerow([record])
+                    csv_writer.writerow([record])

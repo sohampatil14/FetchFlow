@@ -2,8 +2,8 @@ import logging
 
 log = logging.getLogger(__name__)
 
-class XPathExtractor:
 
+class XPathExtractor:
     def __init__(self, page):
         self.page = page
 
@@ -43,7 +43,10 @@ class XPathExtractor:
                     raise ValueError("Attribute name is required")
                 value = await element.get_attribute(attribute)
             elif extraction_type == "table":
-                results = await self.extract_table(element, config)
+                results.extend(await self.extract_table(element, config))
+
+            if extraction_type != "table":
+                results.append(value)
 
         return results
 
@@ -71,7 +74,7 @@ class XPathExtractor:
 
         # Ensure column names are unique
         unique_headers = []
-        seen = {}
+        seen: dict[str, int] = {}
 
         for header in headers:
             seen[header] = seen.get(header, 0) + 1

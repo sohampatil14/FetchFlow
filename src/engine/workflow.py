@@ -1,23 +1,24 @@
-import time
 import logging
+import time
+
 from engine.extractor import XPathExtractor
 from engine.storage import Storage
 
 log = logging.getLogger(__name__)
 
-class WorkflowEngine:
 
+class WorkflowEngine:
     def __init__(self, browser, config):
         self.browser = browser
         self.config = config
         self.storage = Storage(config["output"])
-        self.extractor = None # Will be initialized after navigating to the page
+        self.extractor = None  # Will be initialized after navigating to the page
 
     async def bulk_handler(self, source, extraction, output):
         url_file_path = source["url_file"]
-        with open(url_file_path, "r", encoding="utf-8") as file:
+        with open(url_file_path, encoding="utf-8") as file:
             urls = [line.strip() for line in file if line.strip()]
-        
+
         log.info("Found %d URLs in %s", len(urls), url_file_path)
 
         for url in urls:
@@ -27,16 +28,18 @@ class WorkflowEngine:
         log.info("Opening website: %s", url)
         await self.browser.navigate(url, source.get("wait_until", "domcontentloaded"))
 
-        time.sleep(extraction.get("wait", 5))  # Wait for the page to load completely (adjust as needed)
+        time.sleep(
+            extraction.get("wait", 5)
+        )  # Wait for the page to load completely (adjust as needed)
 
         self.extractor = XPathExtractor(self.browser.page)
 
-        log.info("Extracting XPath: %s", extraction['xpath'])
+        log.info("Extracting XPath: %s", extraction["xpath"])
         records = await self.extractor.extract(extraction)
-        
+
         log.info("Extracted %d records", len(records))
         self.storage.save(records, output)
-        
+
         log.info("Workflow completed successfully")
 
     def validate_config(self, config):
@@ -50,7 +53,7 @@ class WorkflowEngine:
                 raise ValueError("Missing 'url_file' key in source configuration for bulk mode")
             else:
                 return True, True
-        
+
         return True, False
 
     async def run(self):
@@ -62,10 +65,8 @@ class WorkflowEngine:
 
         if not valid_config:
             raise ValueError("Invalid configuration")
-        
+
         if is_bulk:
             await self.bulk_handler(source, extraction, output)
         else:
             await self.run_main_flow(source["url"], source, extraction, output)
-
-        

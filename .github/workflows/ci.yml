@@ -1,0 +1,74 @@
+name: CI and Packages
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Tests, lint, format, and types
+    runs-on: ubuntu-latest
+    env:
+      FETCHFLOW_SKIP_LIVE_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --all-groups --no-install-project
+      - run: uv run ruff check src tests
+      - run: uv run ruff format --check src tests
+      - run: uv run mypy src
+      - run: uv run python -m unittest discover -s tests
+
+  linux-packages:
+    name: Linux Docker, PEX, and RPM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --all-groups --no-install-project
+      - name: Build standalone executable and PEX
+        run: |
+          mkdir -p dist
+          uv run pyinstaller --clean --onefile --name fetchflow src/main.py
+          uv export --no-dev --no-hashes --format requirements-txt --output-file dist/requirements.txt
+          uv run pex -r dist/requirements.txt -D src -e main:cli -o dist/fetchflow.pex
+      - name: Build RPM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+          mkdir -p rpmbuild/SOURCES
+          cp dist/fetchflow rpmbuild/SOURCES/fetchflow
+          cp -R assets/configs rpmbuild/SOURCES/configs
+          rpmbuild -bb --define "_topdir $PWD/rpmbuild" packaging/fetchflow.spec
+          cp rpmbuild/RPMS/*/*.rpm dist/
+      - name: Build Docker image
+        run: docker build -t fetchflow:${{ github.sha }} .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fetchflow-linux
+          path: |
+            dist/fetchflow
+            dist/fetchflow.pex
+            dist/*.rpm
+
+  windows-exe:
+    name: Windows EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --all-groups --no-install-project
+      - run: uv run pyinstaller --clean --onefile --name fetchflow src/main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fetchflow-windows
+          path: dist/fetchflow.exe
