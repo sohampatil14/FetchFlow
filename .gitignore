@@ -8,5 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
-configs
-output
+
+# assets
+assets/
+configs/
+output/
+urls/

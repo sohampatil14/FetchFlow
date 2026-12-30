@@ -1,7 +1,7 @@
 import csv
 import json
 import xml.etree.ElementTree as ET
-
+from datetime import datetime
 from pathlib import Path
 
 
@@ -16,6 +16,7 @@ class Storage:
 
         output_format = config["format"].lower()
         filename = config["file"]
+        is_bulk = config.get("bulk", False)
 
         if output_format not in ("csv", "json", "xml"):
             raise ValueError(f"Unsupported output format: {output_format}")
@@ -26,7 +27,14 @@ class Storage:
         if relative_path.is_absolute() or ".." in relative_path.parts:
             raise ValueError("Output filename must stay inside output directory")
 
-        output_path = self.directory / relative_path
+        datetime_suffix = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
+        output_path = self.directory / f"{relative_path.stem}_{datetime_suffix}{relative_path.suffix}"
+
+        if is_bulk:
+            i = 1
+            while output_path.exists():
+                output_path = self.directory / f"{relative_path.stem}_{i}{relative_path.suffix}"
+                i += 1
 
         if output_format == "csv":
             self.save_csv(records, output_path)

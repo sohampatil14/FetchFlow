@@ -3,10 +3,12 @@ import argparse
 import yaml
 
 from pathlib import Path
+from dotenv import load_dotenv
 
 from engine.browser import BrowserConnector
 from engine.workflow import WorkflowEngine
 
+load_dotenv()
 
 async def main(config_path):
 
