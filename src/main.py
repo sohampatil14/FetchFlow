@@ -1,5 +1,6 @@
 import asyncio
 import argparse
+import logging
 import yaml
 
 from pathlib import Path
@@ -7,6 +8,12 @@ from dotenv import load_dotenv
 
 from engine.browser import BrowserConnector
 from engine.workflow import WorkflowEngine
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+log = logging.getLogger(__name__)
 
 load_dotenv()
 
@@ -21,12 +28,15 @@ async def main(config_path):
         config_files = list(config_path.glob("*.yaml"))
         if not config_files:
             raise FileNotFoundError(f"No YAML configuration files found in directory: {config_path}")
+        log.info(f"Found {len(config_files)} configuration files in directory: {config_path}")
     else:
         config_files = [config_path]
 
     for config_path in sorted(config_files):
         with open(config_path, "r", encoding="utf-8") as file:
             config = yaml.safe_load(file)
+        
+        log.info(f"Loaded configuration from {config_path}")
 
         if not isinstance(config, dict):
             raise ValueError("Invalid configuration file")
@@ -38,7 +48,7 @@ async def main(config_path):
             engine = WorkflowEngine(browser,config)
             await engine.run()
         except Exception as error:
-            print(f"Execution failed: {error}")
+            log.exception("Execution failed")
             raise
         finally:
             await browser.close()

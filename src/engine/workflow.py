@@ -1,6 +1,9 @@
 import time
+import logging
 from engine.extractor import XPathExtractor
 from engine.storage import Storage
+
+log = logging.getLogger(__name__)
 
 class WorkflowEngine:
 
@@ -15,26 +18,26 @@ class WorkflowEngine:
         with open(url_file_path, "r", encoding="utf-8") as file:
             urls = [line.strip() for line in file if line.strip()]
         
-        print(f"Found {len(urls)} URLs in {url_file_path}")
+        log.info("Found %d URLs in %s", len(urls), url_file_path)
 
         for url in urls:
             await self.run_main_flow(url, source, extraction, output)
 
     async def run_main_flow(self, url, source, extraction, output):
-        print(f"Opening website: {url}")
+        log.info("Opening website: %s", url)
         await self.browser.navigate(url, source.get("wait_until", "domcontentloaded"))
 
         time.sleep(extraction.get("wait", 5))  # Wait for the page to load completely (adjust as needed)
 
         self.extractor = XPathExtractor(self.browser.page)
 
-        print(f"Extracting XPath: {extraction['xpath']}")
+        log.info("Extracting XPath: %s", extraction['xpath'])
         records = await self.extractor.extract(extraction)
         
-        print(f"Extracted {len(records)} records")
+        log.info("Extracted %d records", len(records))
         self.storage.save(records, output)
         
-        print("Workflow completed successfully")
+        log.info("Workflow completed successfully")
 
     def validate_config(self, config):
         required_keys = ["source", "extraction", "output"]
